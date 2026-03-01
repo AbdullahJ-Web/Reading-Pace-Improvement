@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Master the Scan</title>
+        <link rel="icon" type="image/x-icon" href="logo.png">
+
+        <style>
+            body {
+                font-family: Arial, sans-serif;
+                background: #111;
+                color: #fff;
+                text-align: center;
+                padding: 20px;
+            }
+
+            textarea {
+                width: 90%;
+                height: 150px;
+                font-size: 16px;
+                margin-bottom: 10px;
+            }
+
+            #word {
+                font-size: 48px;
+                font-weight: bold;
+                margin: 30px 0;
+                height: 60px;
+            }
+
+            input[type=range] {
+                width: 80%;
+            }
+
+            button {
+                padding: 10px 20px;
+                font-size: 16px;
+                margin: 5px;
+                cursor: pointer;
+            }
+            #textInput {
+                background-color: black;
+                color: white;
+            }
+        </style>
+    </head>
+
+    <body>
+
+        <h1>Master The Scan</h1>
+
+        <textarea id="textInput" placeholder="Paste your blog or text here..."></textarea>
+
+        <br>
+
+        <input type="file" id="fileInput" accept=".txt">
+
+
+        <label>Speed: <span id="wpmLabel">300</span> WPM</label><br>
+        <input type="range" id="speed" min="100" max="1000" value="300">
+
+        <div id="word">Ready</div>
+
+        <button onclick="start()">Start</button>
+        <button onclick="pause()">Pause</button>
+        <button onclick="reset()">Reset</button>
+
+        <br>
+        <br>
+
+        <h4>Average speed for regular readers is 250 WPM, Ranging (200-300 WPM)</h4>
+        <h3>Fast reading's speed range (400-700 WPM)</h3>
+
+<script>
+let words = [];
+let index = 0;
+let timer = null;
+let isPlaying = false;
+
+const wordDisplay = document.getElementById("word");
+const speedSlider = document.getElementById("speed");
+const wpmLabel = document.getElementById("wpmLabel");
+
+speedSlider.oninput = () => {
+    wpmLabel.textContent = speedSlider.value;
+};
+
+function start() {
+    if (isPlaying) return;
+
+    if (words.length === 0) {
+        const text = document.getElementById("textInput").value.trim();
+        if (!text) {
+            alert("Please paste some text first.");
+            return;
+        }
+        words = text.split(/\s+/);
+        index = 0;
+    }
+
+    isPlaying = true;
+    showWords();
+}
+
+function showWords() {
+    if (!isPlaying || index >= words.length) {
+        pause();
+        return;
+    }
+
+    wordDisplay.textContent = words[index];
+    index++;
+
+    const delay = 60000 / speedSlider.value;
+    timer = setTimeout(showWords, delay);
+}
+
+function pause() {
+    isPlaying = false;
+    clearTimeout(timer);
+}
+
+function reset() {
+    pause();
+    words = [];
+    index = 0;
+    wordDisplay.textContent = "Ready";
+}
+
+document.getElementById("fileInput").addEventListener("change", function () {
+    const file = this.files[0];
+    if (!file) return;
+
+    if (!file.name.endsWith(".txt")) {
+        alert("Please select a .txt file");
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function (e) {
+        document.getElementById("textInput").value = e.target.result;
+        reset();
+    };
+
+    reader.readAsText(file);
+});
+
+</script>
+
+</body>
+</html>
